@@ -1,0 +1,21 @@
+name: autonomy-platform
+services:
+  db:
+    image: mysql:8.0.30
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local-simulator-root}
+      MYSQL_DATABASE: autonomy
+      MYSQL_USER: autonomy
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-local-simulator-only}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-13316}:3306"
+    volumes:
+      - autonomy_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u autonomy autonomy -e 'SELECT 1'"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    restart: unless-stopped
+volumes:
+  autonomy_mysql:

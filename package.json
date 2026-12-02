@@ -1,0 +1,14 @@
+{
+  "name": "autonomy-platform",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@8.15.9",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "start:local": "node scripts/launch.mjs",
+    "stop:local": "node scripts/stop.mjs",
+    "build": "pnpm --filter @autonomy/web build",
+    "test:web": "pnpm --filter @autonomy/web test",
+    "test:api": "node --test tests/api.test.mjs"
+  }
+}
