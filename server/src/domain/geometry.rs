@@ -1,4 +1,7 @@
-use crate::model::{Position, RoutePlan, id};
+use super::{
+    navigation::RoutePlan,
+    shared::{Position, id},
+};
 use geo::{Area, Contains, Coord, Intersects, LineString, Point, Polygon, Validation};
 use petgraph::{algo::astar, graph::UnGraph};
 

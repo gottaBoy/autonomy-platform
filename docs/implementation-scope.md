@@ -7,6 +7,8 @@ The project is an independent local simulation MVP of the supplied OEM cloud / a
 ## Implemented
 
 - Rust / Axum / Tokio API with a locally simulated vehicle fleet.
+- DDD module boundaries with rich order/session/ODD/vehicle behavior, typed domain events and application errors; HTTP and SQLx are isolated behind application ports.
+- Repository/UnitOfWork application service with atomic state/audit/task/receipt commit and validation of rehydrated cross-aggregate references.
 - React / TypeScript / Vite console using adapted shadcn/ui components, Radix primitives, Tailwind CSS and Lucide.
 - Local MapLibre scene with synthetic buildings, road graph, ODD boundary, routes, pending route revisions and moving vehicles. No external tiles, credentials or existing preview services.
 - Shortest-path planning on a synthetic graph via petgraph; whole-segment ODD containment and polygon validity via geo.
@@ -28,7 +30,7 @@ The project is an independent local simulation MVP of the supplied OEM cloud / a
 - Imported GeoJSON receives geometric validation only, not road-network or driving-safety approval.
 - ODD editing supports a single closed WGS84 polygon with 3–256 vertices inside the simulator envelope (longitude 111.835–111.853, latitude 21.690–21.704). Holes, MultiPolygon, coordinate conversion and production ODD certification are not supported. Editing is through numeric vertices or GeoJSON, not on-map drag handles.
 - ODD publication does not retroactively replace an active route. Existing routes retain their confirmed version; the latest synchronized ODD is required for new planning, regeneration and ACK activation.
-- A MySQL JSON aggregate is deliberately used for a small single-workspace simulator. Commands, pending tasks, orders and audit are committed together; there is not yet a normalized per-entity schema, general outbox infrastructure or horizontally scalable dispatcher.
+- A MySQL JSON workspace snapshot is deliberately retained as a compatibility storage/read projection, not a domain aggregate. Commands, pending tasks, orders and audit are committed together. Aggregate rules and repository ports now exist, but storage is still workspace-scoped; there is not yet a normalized per-entity schema, general outbox infrastructure or horizontally scalable dispatcher.
 - The browser SSE stream is an invalidation channel. Reconnect requests fetch the current snapshot, not a full durable SSE event replay.
 - Simulated ACK delay advances with the simulation clock. Holding ACK is a fault-injection scenario; real delivery TTL, lease and reconciliation contracts are deferred.
 - The simulator runs at 8x travel time. It pauses vehicle movement during replanning and does not model physics or send safety/actuation commands.

@@ -8,7 +8,7 @@ Target: the independent `autodrive/autonomy-platform` repository, with its own M
 
 - `cargo fmt --all --check`: passed.
 - `cargo clippy --all-targets -- -D warnings`: passed.
-- `cargo test`: 20 domain/geometry/compatibility tests passed.
+- `cargo test`: 33 domain/application/HTTP/compatibility unit tests and 1 architecture dependency test passed.
 - `pnpm build`: TypeScript and production build passed. MapLibre is loaded separately; Vite reports the expected large map-engine chunk warning.
 - `pnpm test:api`: all 7 integration scenarios passed against MySQL (8 TAP entries including the parent test).
 - `pnpm test:web`: all 8 Playwright checks passed (2 GeoJSON parser checks and 6 Chromium workflows).
@@ -40,6 +40,12 @@ Target: the independent `autodrive/autonomy-platform` repository, with its own M
 - Existing active routes keep their confirmed ODD speed policy rather than silently adopting an unsynchronized latest policy.
 - Import version evidence is retained; legacy imports without ODD evidence remain explicitly unknown.
 - Legacy speed-only ODD and sync command serialization remains byte-identical for existing idempotency payload hashes.
+- DDD aggregate tests without repositories: fulfillment ordering, reservation ownership, versioned ACK, duplicate ACK, route-revision gaps and immutable ODD revision.
+- Application service tested through an in-memory Repository/UnitOfWork: receipt failure, commit failure, failed rules, concurrent idempotent commands, read-only replay, corrupt snapshots and atomic simulation ticks.
+- Generic HTTP adapter tests verify structured JSON rejection, typed infrastructure failures returning 503, and no revision notification before successful commit.
+- Source dependency checks prevent domain/application code from importing outer-layer database/HTTP dependencies and prevent HTTP from bypassing the use-case service.
+- The existing pre-refactor database snapshot (revision 426, 25 orders, 25 sessions and 16 ODD versions) was loaded by the DDD code with deep-equal JSON output, without schema migration.
+- A pre-refactor idempotency receipt (original revision 210) was replayed unchanged by the DDD application service without modifying the current snapshot.
 
 ## Visual Checks
 

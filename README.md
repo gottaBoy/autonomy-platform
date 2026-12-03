@@ -74,10 +74,14 @@ API/browser integration tests require the local services. Defaults are ports 809
 - `GET /api/v1/events`: SSE revision notifications; clients refetch snapshots.
 - `POST /api/v1/commands`: discriminated JSON command. Requires `X-Platform-Intent: local-simulator` and a 16–128-character `Idempotency-Key`. Reusing a key with different content is rejected.
 
-Commands are defined in `server/src/model.rs` and mirrored in `web/src/lib/types.ts`. This MVP does not yet generate OpenAPI bindings.
+Commands are defined in `server/src/application/contracts.rs` and mirrored in `web/src/lib/types.ts`. This MVP does not yet generate OpenAPI bindings.
 
 Geometry writes use `save_odd` with `boundary`, `coordinate_system: "WGS84"` and `base_version`. Browser drafts always include the version they were based on; stale drafts are rejected. Omitting `boundary` preserves the latest geometry for legacy speed-only clients. `sync_odd` accepts an optional target `version`; the console supplies it. `refresh_route` accepts a `session_id` and never implicitly dispatches a new route.
 
 Production/supplier capabilities are deliberately not claimed. See [implementation scope](docs/implementation-scope.md) for diagram mapping and remaining integration gates.
 
 Completed checks and the tested local workflow are recorded in [validation](docs/validation.md).
+
+## Architecture
+
+The server is a DDD modular monolith: `domain` owns aggregate rules, `application` coordinates use cases and transaction ports, `infrastructure` supplies MySQL persistence, and `interfaces` exposes HTTP/SSE. The existing JSON workspace remains a compatibility read/storage projection, not a single domain aggregate. See [architecture](docs/architecture.md) for aggregate boundaries, transaction semantics and the remaining storage limitations.
